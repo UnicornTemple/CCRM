@@ -3,6 +3,8 @@
 **Centralized College Corporate Relationship Management** — a Python full-stack platform for running every campus–corporate partnership from one calm, auditable relationship graph.
 
 > Object Automation Open Challenge submission. Focus areas: **reliability, scalability and creativity** — shipped as a working product, not a slide deck.
+>
+> **Nexus demo login:** `admin@nexusccrm.in` / `Admin@123` (Admin). All demo roles are listed under [Demo accounts](#demo-accounts).
 
 ![Python](https://img.shields.io/badge/python-3.12+-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?logo=fastapi)
