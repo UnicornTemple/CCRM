@@ -1,0 +1,9 @@
+.venv
+__pycache__
+*.pyc
+*.db
+test_ccrm.db*
+.pytest_cache
+.git
+.env
+README.md
