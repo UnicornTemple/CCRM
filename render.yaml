@@ -1,0 +1,28 @@
+databases:
+  - name: nexus-ccrm-db
+    databaseName: ccrm
+    user: ccrm
+    plan: free
+
+services:
+  - type: web
+    name: nexus-ccrm
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: nexus-ccrm-db
+          property: connectionString
+      - key: CCRM_ENV
+        value: production
+      - key: CCRM_SECRET_KEY
+        generateValue: true
+      - key: CCRM_AUTO_SEED
+        value: "true"
+      - key: CCRM_DEMO_MODE
+        value: "true"
+      - key: CCRM_ENABLE_SCHEDULER
+        value: "true"

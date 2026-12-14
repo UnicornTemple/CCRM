@@ -553,6 +553,7 @@
     if (!location.hash) location.hash = "#/dashboard";
     else renderRoute();
     loadMeta();
+    loadDeploymentInfo();
     startNotificationPolling();
   }
 
@@ -575,6 +576,25 @@
   async function loadMeta() {
     try {
       state.meta = await api("/api/meta/options");
+    } catch (_) { /* optional */ }
+  }
+
+  async function loadDeploymentInfo() {
+    try {
+      const info = await api("/api/deployment", { silent: true });
+      state.deployment = info;
+      const label = document.querySelector("#side-deploy");
+      if (label) {
+        label.textContent = info.deployed
+          ? `v${info.version} · ${info.commit_short || "deployed"}`
+          : `v${info.version} · local`;
+        label.title = [
+          info.provider ? `Provider: ${info.provider}` : null,
+          info.environment ? `Environment: ${info.environment}` : null,
+          info.database ? `Database: ${info.database}` : null,
+          info.commit ? `Commit: ${info.commit}` : null,
+        ].filter(Boolean).join(" · ");
+      }
     } catch (_) { /* optional */ }
   }
 

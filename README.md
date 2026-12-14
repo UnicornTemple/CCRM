@@ -98,7 +98,7 @@ The login screen has one-click demo account chips.
 10. **Events → any row** — capacity progress, registrations and student registration flow.
 11. **Audit trail** — every mutation, login and maintenance sweep, with actor and timestamp.
 12. **Export CSV** on any list page for an operational hand-off.
-13. **`/api/docs`** — generated OpenAPI documentation for all 78 endpoints.
+13. **`/api/docs`** — generated OpenAPI documentation for all 79 endpoints.
 
 ---
 
@@ -266,6 +266,28 @@ pytest -q
 docker compose up --build
 # app on http://localhost:8000, PostgreSQL 16 behind it
 ```
+
+---
+
+## Deployment
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/UnicornTemple/CCRM)
+
+`render.yaml` provisions a Docker web service and a managed PostgreSQL database. The application binds to Render's `$PORT`, normalizes the PostgreSQL URL to the bundled `psycopg` driver and generates a production JWT secret.
+
+Full guide: [`DEPLOYMENT.md`](DEPLOYMENT.md).
+
+### Pushed vs deployed
+
+`GET /api/deployment` returns the commit SHA and provider currently running. Compare it with `git rev-parse HEAD`:
+
+```bash
+git rev-parse HEAD
+curl -s https://<service-url>/api/deployment
+curl -s https://<service-url>/readyz
+```
+
+If the live commit matches the latest commit, that code is deployed. If the repository is ahead, the new code is pushed but not deployed yet. The sidebar shows `v<version> · <commit>` on a hosted deployment and `v<version> · local` locally.
 
 ---
 

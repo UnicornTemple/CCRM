@@ -5,11 +5,13 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
+import os
 import threading
 import time
 import uuid
 from collections import defaultdict
 from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -34,7 +36,62 @@ logging.basicConfig(
 )
 logger = logging.getLogger("ccrm")
 
+APP_STARTED_AT = datetime.now(timezone.utc).isoformat()
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
+
+
+def _provider() -> str:
+    if os.getenv("RENDER"):
+        return "render"
+    if os.getenv("VERCEL"):
+        return "vercel"
+    if os.getenv("FLY_APP_NAME"):
+        return "fly"
+    if os.getenv("K_SERVICE"):
+        return "cloud-run"
+    return "local"
+
+
+def _commit_sha() -> str | None:
+    for name in (
+        "RENDER_GIT_COMMIT",
+        "VERCEL_GIT_COMMIT_SHA",
+        "GIT_COMMIT",
+        "CCRM_COMMIT",
+        "SOURCE_VERSION",
+    ):
+        value = os.getenv(name)
+        if value:
+            return value.strip()
+    return None
+
+
+def _branch() -> str | None:
+    for name in ("RENDER_GIT_BRANCH", "VERCEL_GIT_REF", "CCRM_BRANCH", "GIT_BRANCH"):
+        value = os.getenv(name)
+        if value:
+            return value.strip()
+    return None
+
+
+def deployment_info() -> dict:
+    commit = _commit_sha()
+    provider = _provider()
+    return {
+        "service": settings.app_name,
+        "version": __version__,
+        "environment": settings.environment,
+        "provider": provider,
+        "commit": commit,
+        "commit_short": commit[:7] if commit else None,
+        "branch": _branch(),
+        "deployed": bool(commit) and provider != "local",
+        "database": "sqlite" if settings.is_sqlite else "postgresql",
+        "region": os.getenv("RENDER_REGION") or os.getenv("FLY_REGION") or None,
+        "public_url": os.getenv("RENDER_EXTERNAL_URL") or None,
+        "started_at": APP_STARTED_AT,
+        "server_time": datetime.now(timezone.utc).isoformat(),
+    }
 
 
 class RateLimiter:
@@ -232,7 +289,17 @@ def create_app() -> FastAPI:
 
     @app.get("/healthz", tags=["ops"], summary="Liveness probe")
     def healthz():
-        return {"status": "ok", "service": settings.app_name, "version": __version__}
+        return {
+            "status": "ok",
+            "service": settings.app_name,
+            "version": __version__,
+            "commit": _commit_sha(),
+            "provider": _provider(),
+        }
+
+    @app.get("/api/deployment", tags=["ops"], summary="Live build and deployment information")
+    def deployment():
+        return deployment_info()
 
     @app.get("/health", include_in_schema=False)
     def health_alias():
@@ -254,6 +321,7 @@ def create_app() -> FastAPI:
             "name": settings.app_name,
             "version": __version__,
             "docs": "/api/docs",
+            "deployment": "/api/deployment",
             "modules": [
                 "auth", "users", "colleges", "companies", "contacts", "mous", "events",
                 "engagements", "enquiries", "followups", "dashboard", "analytics", "strategy",

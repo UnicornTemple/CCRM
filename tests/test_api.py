@@ -24,6 +24,13 @@ def test_health_and_readiness(client):
     assert ready.json()["database"] == "up"
     assert client.get("/").status_code == 200
     assert client.get("/api").json()["docs"] == "/api/docs"
+    deployment = client.get("/api/deployment")
+    assert deployment.status_code == 200
+    info = deployment.json()
+    for field in ("version", "provider", "deployed", "database", "commit", "server_time"):
+        assert field in info
+    assert info["database"] == "sqlite"
+    assert info["deployed"] is False
 
 
 def test_login_and_me(client, admin_headers):

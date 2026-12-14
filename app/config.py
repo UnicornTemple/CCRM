@@ -38,7 +38,7 @@ def _env_list(name: str, default: list[str]) -> list[str]:
 @dataclass(frozen=True)
 class Settings:
     app_name: str = "Nexus CCRM"
-    app_version: str = "1.3.3"
+    app_version: str = "1.3.4"
     environment: str = os.getenv("CCRM_ENV", "development")
     secret_key: str = os.getenv("CCRM_SECRET_KEY", "dev-only-change-me-please-32-chars")
     access_token_minutes: int = _env_int("CCRM_TOKEN_MINUTES", 12 * 60)
